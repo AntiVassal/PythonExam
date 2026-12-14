@@ -1,14 +1,20 @@
 import logging
 
 from api import hire_employee, get_employee
-from decorators import LoggingDecorator, CachingDecorator
+from decorators import logging_decorator, cache_decorator
 from employee import Employee
 from repositories import InMemoryStaffRepository, FileStaffRepository
 from services import StaffService
 
 logging.basicConfig(level=logging.INFO)
 
-repo = LoggingDecorator(CachingDecorator(StaffService(InMemoryStaffRepository())))
+@logging_decorator
+@cache_decorator
+class AppService (StaffService):
+    def __init__(self):
+        super().__init__(InMemoryStaffRepository())
+
+repo = AppService()
 repo.hire(Employee(0, "Ivan", ""))
 repo.hire(Employee(1, "John", ""))
 
