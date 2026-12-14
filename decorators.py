@@ -93,3 +93,14 @@ def log(level="INFO"):
 
         return wrapper
     return decorator
+
+def require_role(*roles):
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(user, *args, **kwargs):
+            if user["role"] not in roles:
+                raise PermissionError()
+            return func(user, *args, **kwargs)
+        return wrapper
+    return decorator
+
